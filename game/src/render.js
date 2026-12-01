@@ -318,8 +318,9 @@ export function drawHUD(ctx, world) {
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('STEADY — HOLD SPACE', mx, my + 24);
-  // Transient centre message.
-  if (world.messageTime > 0 && world.message) {
+  // Transient centre message. Never over the game-over panel: a message
+  // still alive when the last life is lost would print across its top edge.
+  if (world.state !== 'over' && world.messageTime > 0 && world.message) {
     ctx.textAlign = 'center';
     ctx.font = 'bold 26px system-ui, sans-serif';
     ctx.fillStyle = PALETTE.beam;

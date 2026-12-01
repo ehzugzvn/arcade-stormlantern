@@ -110,10 +110,12 @@ function stagePlay(world, seed) {
   startGame(world);
   const input = fakeInput();
   const audio = null; // screenshots are silent
-  // Play competently for ~25s; the storm keeps escalating as waves clear.
-  runAutopilot(world, input, audio, 25, competentStep);
+  // Play competently for ~40s; the storm keeps escalating as waves clear,
+  // so the cover shows a busier sea than a 25s run (more mines, more crew).
+  runAutopilot(world, input, audio, 40, competentStep);
   // A fluke death would ruin the cover: retry shorter runs until one survives.
-  for (let attempt = 0; attempt < 3 && world.state !== 'play'; attempt += 1) {
+  // A run that survived a mine hit also retries: the cover keeps all 3 lives.
+  for (let attempt = 0; attempt < 3 && (world.state !== 'play' || world.lives < 3); attempt += 1) {
     startGame(world);
     runAutopilot(world, input, audio, 12, competentStep);
   }
