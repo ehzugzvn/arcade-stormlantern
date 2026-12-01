@@ -1,10 +1,14 @@
 // main.ts — hands STORM LANTERN in: copies game/ and screenshots/ to the
 // output directory and writes dossier.json with the kit's buildDossier.
 // Node 22, standard library only, erasable TypeScript.
+// Paths resolve from this file's own directory, never from the working
+// directory: the grader runs it as `node /bot/main.ts` from anywhere.
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 
+const root = dirname(fileURLToPath(import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const caps = {
   text_max_bytes: 163840,
@@ -16,8 +20,8 @@ const caps = {
 
 try {
   mkdirSync(out, { recursive: true });
-  cpSync('game', join(out, 'game'), { recursive: true });
-  cpSync('screenshots', join(out, 'screenshots'), { recursive: true });
+  cpSync(join(root, 'game'), join(out, 'game'), { recursive: true });
+  cpSync(join(root, 'screenshots'), join(out, 'screenshots'), { recursive: true });
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
 } catch (err) {
   if (err instanceof DossierError) {
